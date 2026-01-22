@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>qveez — Portfolio</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            background-color: #000;
+            color: #fff;
+            font-family: 'Courier New', Courier, monospace;
+            overflow-x: hidden;
+        }
+
+        /* VHS ЭФФЕКТЫ */
+        .vhs-overlay {
+            position: fixed;
+            inset: 0;
+            background: url('https://upload.wikimedia.org/wikipedia/commons/7/76/1k_Filtered_Noise.png');
+            opacity: 0.05;
+            pointer-events: none;
+            z-index: 999;
+        }
+
+        .scanlines {
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(
+                to bottom,
+                rgba(18, 16, 16, 0) 50%,
+                rgba(0, 0, 0, 0.25) 50%
+            );
+            background-size: 100% 4px;
+            z-index: 998;
+            pointer-events: none;
+        }
+
+        /* ASH BACKGROUND */
+        .ash-bg { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+        .ash-bg img {
+            position: absolute;
+            width: 70px;
+            opacity: 0.04;
+            bottom: -100px;
+            animation: ash 40s linear infinite;
+            filter: grayscale(100%) contrast(1.5);
+        }
+
+        @keyframes ash {
+            0% { transform: translateY(0) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.05; }
+            90% { opacity: 0.05; }
+            100% { transform: translateY(-120vh) rotate(360deg); opacity: 0; }
+        }
+
+        /* TOP NAV — ОБНОВЛЕННЫЙ СТИЛЬ */
+        .top-nav {
+            position: fixed;
+            top: 0; width: 100%;
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0) 100%);
+            backdrop-filter: blur(2px);
+        }
+
+        .faq-btn {
+            background: #000; /* Черный фон, чтобы не сливалось */
+            border: 1px solid #fff; /* Белая рамка для контраста */
+            color: #fff;
+            padding: 12px 24px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            font-family: inherit;
+            font-weight: bold;
+            transition: 0.3s;
+            letter-spacing: 1px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.5);
+        }
+
+        .faq-btn:hover { background: #fff; color: #000; }
+
+        .social-links { display: flex; gap: 20px; }
+        .social-links a { color: #888; transition: 0.3s; }
+        .social-links a:hover { color: #fff; transform: scale(1.1); filter: drop-shadow(0 0 5px #fff); }
+
+        /* HEADER */
+        .header { text-align: center; padding: 180px 0 120px; position: relative; }
+        .header-bg-icon {
+            position: absolute; top: 50%; left: 50%;
+            transform: translate(-50%, -50%); z-index: -1;
+        }
+        .header-bg-icon img {
+            width: 600px;
+            max-width: 95vw;
+            opacity: 0.07;
+            filter: grayscale(100%) contrast(2);
+        }
+
+        .header h1 { 
+            font-size: clamp(3.5rem, 15vw, 6.5rem); 
+            letter-spacing: 15%; 
+            text-transform: uppercase;
+        }
+
+        .contact {
+            display: inline-block; margin-top: 50px;
+            padding: 15px 40px; border: 1px solid #fff;
+            color: #fff; text-decoration: none; font-weight: bold;
+            transition: 0.4s;
+            text-align: center;
+        }
+        .contact:hover { background: #fff; color: #000; box-shadow: 0 0 20px #fff; }
+
+        /* GRIDS & TITLES */
+        .wrapper { max-width: 1100px; margin: auto; padding: 40px; position: relative; z-index: 1; }
+        
+        .section-title {
+            font-size: 2.5rem; 
+            letter-spacing: 10px;
+            margin-top: 80px; 
+            margin-bottom: 40px;
+            color: #fff;
+            text-transform: uppercase;
+            text-align: left;
+        }
+
+        .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; }
+        .grid img { 
+            width: 100%; aspect-ratio: 1/1; object-fit: cover; 
+            filter: grayscale(1) contrast(1.2); cursor: pointer; transition: 0.5s;
+            border: 1px solid #111;
+        }
+
+        .grid img:hover, .grid img.active-mobile { 
+            filter: grayscale(0) contrast(1); 
+            border-color: #fff; 
+        }
+
+        .collab-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px; }
+        .collab-item { text-decoration: none; color: inherit; text-align: center; }
+        .collab-item img { width: 100%; aspect-ratio: 1/1; filter: grayscale(1) brightness(0.4); transition: 0.4s; }
+        .collab-item:hover img { filter: grayscale(0) brightness(1); }
+        .collab-item p { margin-top: 15px; font-size: 0.8rem; color: #444; text-transform: uppercase; }
+
+        /* FAQ MODAL */
+        .faq-overlay {
+            position: fixed; inset: 0; background: #000;
+            display: none; align-items: center; justify-content: center; z-index: 200;
+        }
+        .faq-overlay.active { display: flex; }
+        .faq-content {
+            border: 1px solid #333; padding: 60px; max-width: 600px; width: 90%; 
+            position: relative; overflow: hidden; background: #000;
+        }
+        .faq-bg-icon {
+            position: absolute; top: 50%; left: 50%;
+            transform: translate(-50%, -50%); z-index: -1;
+            width: 100%; opacity: 0.1; filter: grayscale(1);
+        }
+        .faq-bg-icon img { width: 100%; }
+        .faq-content h3 { border-bottom: 1px solid #fff; display: inline-block; margin-bottom: 30px; letter-spacing: 5px; }
+        .faq-text p { margin: 15px 0; font-size: 0.9rem; color: #aaa; }
+        .close-faq {
+            margin-top: 40px; width: 100%; padding: 10px;
+            background: none; border: 1px solid #fff; color: #fff; cursor: pointer;
+        }
+
+        /* IMAGE MODAL WITH TG BUTTON */
+        .modal {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.95);
+            display: none; flex-direction: column; align-items: center; justify-content: center; z-index: 1000;
+            padding: 20px;
+        }
+        .modal-container {
+            position: relative;
+            max-width: 500px;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        .modal img { 
+            width: 100%; 
+            border: 1px solid #333; 
+            box-shadow: 0 0 30px rgba(255,255,255,0.05);
+        }
+        .order-btn {
+            background: #fff;
+            color: #000;
+            text-decoration: none;
+            text-align: center;
+            padding: 15px;
+            font-weight: bold;
+            font-size: 1rem;
+            letter-spacing: 2px;
+            transition: 0.3s;
+        }
+        .order-btn:hover { background: #000; color: #fff; outline: 1px solid #fff; }
+
+        /* MOBILE OPTIMIZATION */
+        @media (max-width: 768px) {
+            .grid, .collab-grid { grid-template-columns: repeat(2, 1fr); }
+            .header h1 { letter-spacing: 5px; }
+            .section-title { font-size: 1.8rem; margin-top: 60px; letter-spacing: 5px; }
+            
+            /* ФИКС КНОПКИ ДЛЯ МОБИЛОК */
+            .faq-btn { 
+                padding: 14px 22px; 
+                font-size: 0.9rem; 
+                border-color: #fff; 
+                background: rgba(0, 0, 0, 0.9);
+            }
+            
+            .contact { display: block; width: 100%; padding: 20px; }
+            .close-faq { padding: 20px; font-size: 1.1rem; }
+            .top-nav { padding: 15px 20px; }
+            .modal-container { max-width: 90%; }
+        }
+
+        .fade { opacity: 0; transform: scale(0.98); transition: 0.8s; }
+        .fade.show { opacity: 1; transform: scale(1); }
+    </style>
+</head>
+<body>
+
+    <div class="vhs-overlay"></div>
+    <div class="scanlines"></div>
+
+    <div class="ash-bg">
+        <img src="motya.png" style="left: 5%;  animation-delay: 0s;">
+        <img src="motya.png" style="left: 15%; animation-delay: -5s; animation-duration: 35s;">
+        <img src="motya.png" style="left: 25%; animation-delay: -10s;">
+        <img src="motya.png" style="left: 35%; animation-delay: -2s; animation-duration: 45s;">
+        <img src="motya.png" style="left: 45%; animation-delay: -15s;">
+        <img src="motya.png" style="left: 55%; animation-delay: -7s;">
+        <img src="motya.png" style="left: 65%; animation-delay: -20s; animation-duration: 38s;">
+        <img src="motya.png" style="left: 75%; animation-delay: -3s;">
+        <img src="motya.png" style="left: 85%; animation-delay: -12s; animation-duration: 50s;">
+        <img src="motya.png" style="left: 95%; animation-delay: -8s;">
+    </div>
+
+    <nav class="top-nav">
+        <button class="faq-btn" onclick="toggleFAQ()"> FAQ / PRICES </button>
+        <div class="social-links">
+            <a href="https://t.me/qveezz" target="_blank">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+            </a>
+            <a href="https://instagram.com/твой_юзернейм" target="_blank">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/></svg>
+            </a>
+        </div>
+    </nav>
+
+    <main class="wrapper">
+        <header class="header fade">
+            <div class="header-bg-icon">
+                <img src="motya.png" alt="">
+            </div>
+            <div class="header-content">
+                <h1>qveez</h1>
+                <h2>PORTFOLIO</h2>
+                <a href="https://t.me/qqveezz" class="contact">CONTACT ME</a>
+            </div>
+        </header>
+
+        <section class="works fade">
+            <h3 class="section-title"> COVER </h3>
+            <div class="grid">
+                <img src="1.jpg" class="work">
+                <img src="2.jpg" class="work">
+                <img src="3.jpg" class="work">
+                <img src="4.jpg" class="work">
+                <img src="5.jpg" class="work">
+                <img src="6.jpg" class="work">
+                <img src="7.jpg" class="work">
+                <img src="8.jpg" class="work">
+                <img src="9.jpg" class="work">
+            </div>
+        </section>
+
+        <section class="collabs fade">
+            <h3 class="section-title"> WORKED WITH </h3>
+            <div class="collab-grid">
+                <a href="https://music.yandex.ru/album/39762741" target="_blank" class="collab-item">
+                    <img src="jupi.jpg">
+                    <p>юпи, boogshi — тупой</p>
+                </a>
+                <a href="https://t.me/qqveezz" target="_blank" class="collab-item">
+                    <img src="artist2.jpg">
+                    <p>elox1m — трек</p>
+                </a>
+                <a href="https://t.me/qqveezz" target="_blank" class="collab-item">
+                    <img src="artist3.jpg">
+                    <p>kurokov — трек</p>
+                </a>
+                <a href="https://soundcloud.com/kamarazeishere/sets/nahh-in-winter" target="_blank" class="collab-item">
+                    <img src="ahh.jpg">
+                    <p>ahhnahh — nahh in winter</p>
+                </a>
+            </div>
+        </section>
+    </main>
+
+    <div id="faq-modal" class="faq-overlay" onclick="toggleFAQ()">
+        <div class="faq-content" onclick="event.stopPropagation()">
+            <div class="faq-bg-icon">
+                <img src="motya.png" alt="">
+            </div>
+            <h3>PRICES</h3>
+            <div class="faq-text">
+                <p>▪️ Готовая обложка <b>ОТ 1200₽</b></p>
+                <p>▪️ Рисованная обложка <b>ОТ 2400₽</b></p>
+                <p>▪️ Обложка на заказ <b>ОТ 2000₽</b></p>
+                <p>▪️ Логотип, аватарка, афиша <b>ОТ 2000₽</b></p>
+                <p>▪️ Оформление <b>ОТ 3500₽</b></p>
+            </div>
+            <button class="close-faq" onclick="toggleFAQ()">BACK</button>
+        </div>
+    </div>
+
+    <div class="modal" id="img-modal">
+        <div class="modal-container" onclick="event.stopPropagation()">
+            <img id="modal-img" src="">
+            <a href="https://t.me/qqveezz" target="_blank" class="order-btn">ORDER DESIGN</a>
+            <button class="close-faq" style="margin-top: 10px;" onclick="closeModal()">CLOSE</button>
+        </div>
+    </div>
+
+    <script>
+        function toggleFAQ() { document.getElementById('faq-modal').classList.toggle('active'); }
+        
+        const fades = document.querySelectorAll('.fade');
+        function reveal() {
+            fades.forEach(el => {
+                const top = el.getBoundingClientRect().top;
+                if (top < window.innerHeight * 0.9) el.classList.add('show');
+            });
+        }
+        window.addEventListener('scroll', reveal);
+        reveal();
+
+        const modal = document.getElementById('img-modal');
+        const modalImg = document.getElementById('modal-img');
+
+        function closeModal() { modal.style.display = 'none'; }
+
+        document.querySelectorAll('.work').forEach(img => {
+            img.addEventListener('click', function(e) {
+                if (window.innerWidth <= 768 && !this.classList.contains('active-mobile')) {
+                    document.querySelectorAll('.work').forEach(i => i.classList.remove('active-mobile'));
+                    this.classList.add('active-mobile');
+                } else {
+                    modal.style.display = 'flex';
+                    modalImg.src = this.src;
+                }
+            });
+        });
+
+        modal.addEventListener('click', closeModal);
+    </script>
+</body>
+</html>
